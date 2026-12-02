@@ -6,7 +6,7 @@ pub fn build(b: *std.Build) !void {
 
     var threaded: std.Io.Threaded = .init(b.allocator, .{});
     defer threaded.deinit();
-    const io = threaded.io();
+    // const io = threaded.io();
 
     const shared = b.option(bool, "build-shared", "Build a shared library") orelse true;
     const reuse_alloc = b.option(bool, "reuse-allocator", "Reuse the library allocator") orelse false;
@@ -29,17 +29,17 @@ pub fn build(b: *std.Build) !void {
         .file = b.path("src/parser.c"),
         .flags = &.{"-std=c11"},
     });
-    if (fileExists(b, io, "src/scanner.c")) {
-        grammar.addCSourceFile(.{
-            .file = b.path("src/scanner.c"),
-            .flags = &.{"-std=c11"},
-        });
-    }
+    // if (fileExists(b, io, "src/scanner.c")) {
+    //     grammar.addCSourceFile(.{
+    //         .file = b.path("src/scanner.c"),
+    //         .flags = &.{"-std=c11"},
+    //     });
+    // }
 
     if (reuse_alloc) {
         grammar.addCMacro("TREE_SITTER_REUSE_ALLOCATOR", "");
     }
-    if (optimize == .Debug) {
+    if (optimize == .debug) {
         grammar.addCMacro("TREE_SITTER_DEBUG", "");
     }
 
@@ -48,14 +48,14 @@ pub fn build(b: *std.Build) !void {
     b.installArtifact(lib);
     b.installFile("src/node-types.json", "node-types.json");
 
-    if (fileExists(b, io, "queries")) {
-        b.installDirectory(.{
-            .source_dir = b.path("queries"),
-            .install_dir = .prefix,
-            .install_subdir = "queries",
-            .include_extensions = &.{"scm"},
-        });
-    }
+    // if (fileExists(b, io, "queries")) {
+    //     b.installDirectory(.{
+    //         .source_dir = b.path("queries"),
+    //         .install_dir = .prefix,
+    //         .install_subdir = "queries",
+    //         .include_extensions = &.{"scm"},
+    //     });
+    // }
 
     const module = b.addModule(library_name, .{
         .root_source_file = b.path("bindings/zig/root.zig"),
@@ -85,8 +85,8 @@ pub fn build(b: *std.Build) !void {
     test_step.dependOn(&run_tests.step);
 }
 
-inline fn fileExists(b: *std.Build, io: std.Io, filename: []const u8) bool {
-    const dir = b.build_root.handle;
-    dir.access(io, filename, .{}) catch return false;
-    return true;
-}
+// fn fileExists(b: *std.Build, io: std.Io, filename: []const u8) bool {
+//     const dir = b.build_root.handle;
+//     dir.access(io, filename, .{}) catch return false;
+//     return true;
+// }
